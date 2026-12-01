@@ -1,18 +1,21 @@
 import base64
+import datetime
+import glob
 import json
+from os.path import getmtime
+
 import dash
-from dash.dependencies import Input, Output, State
-from dash import html, dcc
 import dash_bootstrap_components as dbc
+import numpy as np
+import plotly.express as px
+from dash import dcc, html
 from dash.dash_table import FormatTemplate
 from dash.dash_table.Format import Format, Scheme
-from aoc_scoreboard import AOCScoreboard
-import plotly.express as px
-from os.path import getmtime
-import datetime
+from dash.dependencies import Input, Output, State
+
 import dash_dataframe_table
-import numpy as np
-import glob
+from aoc_scoreboard import AOCScoreboard
+
 # from dash_bootstrap_templates import load_figure_template
 
 try:
@@ -114,9 +117,9 @@ def update_output(data_uploaded, interval, stars_option, year_file):
 
     def format_header(x):
         if str(x).isnumeric():
-            return html.A(str(x), href=f"https://adventofcode.com/{data['event']}/day/{x}")
+            return html.A(str(x), href=f'https://adventofcode.com/{data["event"]}/day/{x}')
         else:
-            return html.Span(x, id=f"{x.lower().replace(' ','-')}-header")
+            return html.Span(x, id=f'{x.lower().replace(" ", "-")}-header')
 
     leaderboard_df = aoc.make_daily_leaderboard().reset_index()
     leaderboard_df.columns = [str(x) for x in leaderboard_df.columns]
@@ -161,32 +164,26 @@ def update_output(data_uploaded, interval, stars_option, year_file):
         ],
     )
 
-    leaderboard_table_row = dbc.Row(
-        [
-            html.H3('Leaderboard Table By Day'),
-            leaderboard_table,
-            html.Div(
-                [
-                    dbc.Tooltip(
-                        tooltip_map['high'],
-                        target='highest-possible-total-header',
-                        placement='top',
-                    ),
-                    dbc.Tooltip(
-                        tooltip_map['low'],
-                        target='lowest-possible-total-header',
-                        placement='top',
-                    ),
-                ]
+    leaderboard_table_row = dbc.Row([
+        html.H3('Leaderboard Table By Day'),
+        leaderboard_table,
+        html.Div([
+            dbc.Tooltip(
+                tooltip_map['high'],
+                target='highest-possible-total-header',
+                placement='top',
             ),
-        ]
-    )
-    leaderboard_heatmap_row = dbc.Row(
-        [
-            html.H3('Points by Day Heatmap'),
-            dcc.Graph(figure=heatmap),
-        ]
-    )
+            dbc.Tooltip(
+                tooltip_map['low'],
+                target='lowest-possible-total-header',
+                placement='top',
+            ),
+        ]),
+    ])
+    leaderboard_heatmap_row = dbc.Row([
+        html.H3('Points by Day Heatmap'),
+        dcc.Graph(figure=heatmap),
+    ])
 
     return [
         dcc.Graph(figure=aoc.line_graph()),
@@ -197,4 +194,4 @@ def update_output(data_uploaded, interval, stars_option, year_file):
 
 
 if __name__ == '__main__':
-    app.run_server(debug=True)
+    app.run(debug=True)
